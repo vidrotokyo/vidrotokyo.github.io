@@ -32,6 +32,7 @@ shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'img', 'th'))
 shutil.copy(os.path.join(ROOT, 'index.html'), OUT)
 shutil.copytree(os.path.join(ROOT, 'tools'), os.path.join(OUT, 'tools'))
+shutil.copytree(os.path.join(ROOT, 'icons'), os.path.join(OUT, 'icons'))
 open(os.path.join(OUT, '.nojekyll'), 'w').close()
 
 # 分類は categories.txt（「## 分類名」の下にファイル名を並べる）
