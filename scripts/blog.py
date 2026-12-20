@@ -36,7 +36,7 @@ ul.list b{font-weight:400}
 .empty{color:var(--mute);margin-top:48px}
 .back{display:inline-block;margin-top:64px;color:var(--mute);text-decoration:none}.back:hover{color:var(--ink)}
 footer{padding:32px max(5vw,16px);font-size:13px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
-@media(max-width:600px){ul.list a{grid-template-columns:minmax(0,1fr);gap:0}.logo small{display:none}nav a{padding:10px 8px}}"""
+@media(max-width:600px){ul.list a{grid-template-columns:minmax(0,1fr);gap:0}.logo small{display:none}header .in{flex-wrap:wrap;justify-content:center;row-gap:0;padding:10px 10px 2px}.logo{font-size:16px;letter-spacing:.14em;padding:2px 0}nav{width:100%;justify-content:center;gap:0}nav a{padding:8px 9px;font-size:13px}}"""
 
 def page(title, body, root, blog=True):
     return f"""<!DOCTYPE html>
