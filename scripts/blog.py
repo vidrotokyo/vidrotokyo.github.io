@@ -46,10 +46,10 @@ def page(title, body, root, blog=True):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@300;400&display=swap">
 <style>{CSS}</style></head><body>
-<header><div class="in"><a class="logo" href="{root}">びいどろ<small>vidro</small></a>
+<header><div class="in"><a class="logo" href="{root}">Natsuki Wakasare</a>
 <nav aria-label="メニュー"><a href="{root}#works">gallery</a><a href="{root}blog/" aria-current="page">ブログ</a><a href="{root}#about">プロフィール</a><a href="{root}#contact">連絡先</a></nav></div></header>
 <main>{body}</main>
-<footer>© 2026 びいどろ（vidro）　掲載写真・文章の無断転載を禁じます</footer>
+<footer>© 2026 Natsuki Wakasare　掲載写真・文章の無断転載を禁じます</footer>
 </body></html>"""
 
 def build():
@@ -79,7 +79,7 @@ def build():
         d = os.path.join(OUT, slug)
         os.makedirs(d, exist_ok=True)
         art = f'<article><h1>{html.escape(title)}</h1><time>{date}</time><div class="body">{body}</div></article><a class="back" href="../">← ブログの一覧へ</a>'
-        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(f'{title} | びいどろ', art, '../../'))
+        open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(f'{title} | Natsuki Wakasare', art, '../../'))
         posts.append((date, slug, title))
     posts.sort(reverse=True)
     if posts:
@@ -87,7 +87,7 @@ def build():
         lst = f'<ul class="list">{items}</ul>'
     else:
         lst = '<p class="empty">まだ記事はありません。</p>'
-    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page('ブログ | びいどろ', f'<h1>ブログ</h1>{lst}', '../'))
+    open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(page('ブログ | Natsuki Wakasare', f'<h1>ブログ</h1>{lst}', '../'))
     print(f'ブログ記事 {len(posts)} 本')
 
 if __name__ == '__main__':

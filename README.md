@@ -1,4 +1,4 @@
-# びいどろ（vidro）写真サイト
+# Natsuki Wakasare 写真サイト（vidrotokyo.github.io）
 
 ## 写真を追加するには
 1. このページの `photos` フォルダを開く
