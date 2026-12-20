@@ -32,9 +32,9 @@ h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:40px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 header{position:fixed;top:0;left:0;right:0;z-index:5;background:transparent;transition:background .4s;text-shadow:0 1px 8px rgba(0,0,0,.5)}
-header nav a{color:rgba(255,255,255,.85)}
+header nav a,header .logo small{color:rgba(255,255,255,.85)}
 header.solid{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);text-shadow:none}
-header.solid nav a{color:var(--mute)}
+header.solid nav a,header.solid .logo small{color:var(--mute)}
 header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);max-width:none}
 .logo{font-family:"Shippori Mincho",serif;font-size:18px;font-weight:500;letter-spacing:.2em;text-decoration:none;white-space:nowrap}
 .logo small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;color:var(--mute);margin-left:10px;letter-spacing:.2em}
