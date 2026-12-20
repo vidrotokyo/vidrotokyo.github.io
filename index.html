@@ -42,18 +42,18 @@ nav a:hover,nav a:focus-visible{color:var(--ink)}
 .hero{height:calc(100vh - 66px);min-height:420px;background:#000;overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 
-.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:28px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .tools h2{margin:0}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--mute)}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px)}
-.grid figure{flex:none!important}
-@media(min-width:700px){
- .grid{grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:clamp(40px,6vw,96px) clamp(16px,2vw,32px)}
- #grid figure{grid-column:var(--c);grid-row:var(--r);margin-top:var(--mt)}
-}
+.grid{display:flex;align-items:flex-start;gap:var(--g)}
+.grid .col{flex:1;display:flex;flex-direction:column;gap:var(--g)}
+#works{--g:8px;padding:16px 8px 64px}
+#works .in{max-width:none}
+#works .tools,#works .cats,#works .sortbar{padding-inline:8px}
+@media(min-width:700px){#works{--g:14px;padding:20px 14px 96px}}
 
 .grid figure{margin:0;position:relative}
 .grid figure>button{all:unset;display:block;cursor:zoom-in;width:100%}
@@ -67,7 +67,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .num{position:absolute;top:10px;left:10px;z-index:1;background:rgba(0,0,0,.7);color:#fff;font-size:13px;padding:2px 10px;border-radius:999px;display:none}
 .sorting .num{display:block}
 .mv{display:none;gap:8px;padding-top:8px}.sorting .mv{display:flex}.mv button{padding:0 14px;font-size:14px}
-.cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 clamp(32px,4vw,56px)}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
 .cats button{font-size:14px;min-height:40px;padding:0 16px;color:var(--mute)}
 .cats button:hover{color:var(--ink)}
 .cats button[aria-pressed=true]{color:var(--bg)}
@@ -150,17 +150,13 @@ const $=i=>document.getElementById(i);
 let sorting=false;const base=innerWidth<600?180:260;
 const img=(w,lazy)=>`<img src="${w.src}" alt="作品" width="${w.r[0]}" height="${w.r[1]}"${lazy?' loading="lazy"':''}>`;
 function draw(){
- // PCでの配置：横写真は広め、縦写真は狭めの幅にして、2枚並べたり1枚だけずらして置いたりする
- const q=(i,n)=>((Math.sin((i+1)*n)*43758.5453)%1+1)%1,pos=[];
- const span=i=>works[i].r[0]>=works[i].r[1]?7+Math.round(q(i,12.9)):4+Math.round(q(i,12.9));
- for(let i=0,row=0;i<works.length;row++){
-  const s1=span(i),s2=i+1<works.length?span(i+1):99;
-  if(s1+s2<=12&&q(row,7.7)>.25){const f=row%2?13-s1:1;pos[i]=[f,s1,0,row+1];pos[i+1]=[row%2?1:13-s2,s2,Math.round(60+q(i,78.2)*140),row+1];i+=2}
-  else{const st=1+Math.round(q(i,39.4)*(12-s1));pos[i]=[st,s1,0,row+1];i++}
- }
- $('grid').innerHTML=works.map((w,i)=>{const [st,sp,mt,rw]=pos[i];
-  return `<figure data-i="${i}" style="--c:${st}/span ${sp};--r:${rw};--mt:${mt}px"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('');
+ // PCは2列、スマホは1列。写真を順番に、短いほうの列へ詰めていく（余白なしのレンガ積み）
+ const n=matchMedia('(min-width:700px)').matches?2:1,cols=Array.from({length:n},()=>[]),hs=Array(n).fill(0);
+ works.forEach((w,i)=>{const k=hs.indexOf(Math.min(...hs));cols[k].push(i);hs[k]+=w.r[1]/w.r[0]});
+ $('grid').innerHTML=cols.map(c=>'<div class="col">'+c.map(i=>{const w=works[i];
+  return `<figure data-i="${i}"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('')+'</div>').join('');
 }
+matchMedia('(min-width:700px)').addEventListener('change',()=>draw());
 
 function filter(c){
  cat=c;works=c?all.filter(w=>w.c.includes(c)):all;
@@ -185,7 +181,7 @@ $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('sort').addEventListener('click',()=>{sorting=!sorting;if(sorting&&cat)filter('');$('cats').hidden=sorting||!$('cats').dataset.on;$('sort').setAttribute('aria-pressed',sorting);$('sort').textContent=sorting?'並べ替えを終える':'並べ替え';$('grid').classList.toggle('sorting',sorting);$('sortbar').classList.toggle('on',sorting)});
 let from=-1;const g=$('grid');
 g.addEventListener('pointerdown',e=>{if(!sorting||e.target.closest('.mv'))return;const f=e.target.closest('figure');if(!f)return;e.preventDefault();from=+f.dataset.i;g.setPointerCapture(e.pointerId);f.classList.add('drag')});
-g.addEventListener('pointermove',e=>{if(from<0)return;const f=document.elementFromPoint(e.clientX,e.clientY)?.closest('#grid figure');if(!f)return;const to=+f.dataset.i;if(to!==from){move(from,to);from=to;g.children[from].classList.add('drag')}});
+g.addEventListener('pointermove',e=>{if(from<0)return;const f=document.elementFromPoint(e.clientX,e.clientY)?.closest('#grid figure');if(!f)return;const to=+f.dataset.i;if(to!==from){move(from,to);from=to;g.querySelector(`figure[data-i="${from}"]`)?.classList.add('drag')}});
 const end=()=>{if(from<0)return;from=-1;g.querySelectorAll('.drag').forEach(f=>f.classList.remove('drag'))};
 g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
 $('copy').addEventListener('click',async()=>{const t='並び順：'+works.map(w=>w.t.toUpperCase()).join('、');try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch{$('copied').textContent=t}});
