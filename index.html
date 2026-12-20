@@ -31,7 +31,10 @@ h1,h2{font-family:"Shippori Mincho",serif;font-weight:500;line-height:1.1;margin
 h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:40px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
-header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;background:transparent;transition:background .4s;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+header nav a{color:rgba(255,255,255,.85)}
+header.solid{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);text-shadow:none}
+header.solid nav a{color:var(--mute)}
 header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);max-width:none}
 .logo{font-family:"Shippori Mincho",serif;font-size:18px;font-weight:500;letter-spacing:.2em;text-decoration:none;white-space:nowrap}
 .logo small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;color:var(--mute);margin-left:10px;letter-spacing:.2em}
@@ -39,7 +42,7 @@ nav{display:flex;gap:4px}
 nav a{text-decoration:none;padding:10px 12px;font-size:14px;white-space:nowrap;color:var(--mute)}
 nav a:hover,nav a:focus-visible{color:var(--ink)}
 
-.hero{position:relative;height:calc(100vh - 66px);min-height:420px;background:#000;overflow:hidden}
+.hero{position:relative;height:100vh;height:100svh;min-height:420px;background:#000;overflow:hidden}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;opacity:0;transition:opacity 1.6s ease}
 .hero img.on{opacity:1}
 
@@ -188,6 +191,8 @@ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
 $('copy').addEventListener('click',async()=>{const t='並び順：'+works.map(w=>w.t.toUpperCase()).join('、');try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch{$('copied').textContent=t}});
 // アドレスの最後に #edit を付けたときだけ並べ替えボタンを出す
 const ed=()=>{$('sort').hidden=location.hash!=='#edit'};ed();addEventListener('hashchange',ed);
+// 上の帯：トップ写真の上では透明、下へスクロールしたら薄い黒を敷いて文字を読みやすく
+{const hd=document.querySelector('header'),f=()=>hd.classList.toggle('solid',scrollY>innerHeight-80);f();addEventListener('scroll',f,{passive:true})}
 fetch('works.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  // トップ写真：複数あれば6秒ごとにふわっと切り替える（動きを減らす設定の人には1枚目だけ）
  const hs=d.heroes&&d.heroes.length?d.heroes:(d.hero?[d.hero]:[]);
