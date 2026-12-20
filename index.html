@@ -163,7 +163,8 @@ $('prev').addEventListener('click',()=>show(cur-1));
 $('next').addEventListener('click',()=>show(cur+1));
 $('close').addEventListener('click',()=>$('lb').close());
 $('lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
-$('lbPic').addEventListener('click',()=>show(cur+1));
+// 写真をクリックで次へ、写真以外の黒い部分をクリックで閉じる
+$('lb').addEventListener('click',e=>{if(e.target.closest('button'))return;if(e.target.tagName==='IMG')show(cur+1);else $('lb').close()});
 
 function move(i,j){const [w]=works.splice(i,1);works.splice(j,0,w);draw()}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
