@@ -41,8 +41,13 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:
 button:hover{border-color:var(--mute)}
 button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
-.grid{display:flex;flex-wrap:wrap;gap:clamp(16px,2.4vw,32px)}
-.grid::after{content:"";flex-grow:999}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px)}
+.grid figure{flex:none!important}
+@media(min-width:700px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid .frame{aspect-ratio:1/1!important;position:relative;background:none}
+ .grid .frame img{position:absolute;inset:0;object-fit:contain}
+}
 .grid figure{margin:0;position:relative}
 .grid figure>button{all:unset;display:block;cursor:zoom-in;width:100%}
 .grid figure>button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
