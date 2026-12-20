@@ -50,6 +50,7 @@ def page(title, body, root, blog=True):
 <nav aria-label="メニュー"><a href="{root}#works">gallery</a><a href="{root}blog/" aria-current="page">notes</a><a href="{root}#about">profile</a><a href="{root}#contact">contact</a></nav></div></header>
 <main>{body}</main>
 <footer>© 2026 Natsuki Wakasare　掲載写真・文章の無断転載を禁じます</footer>
+<script data-goatcounter="https://vidrotokyo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>"""
 
 def build():
