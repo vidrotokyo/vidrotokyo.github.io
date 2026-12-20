@@ -47,7 +47,7 @@ def page(title, body, root, blog=True):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@300;400&display=swap">
 <style>{CSS}</style></head><body>
 <header><div class="in"><a class="logo" href="{root}">Natsuki Wakasare</a>
-<nav aria-label="メニュー"><a href="{root}#works">gallery</a><a href="{root}blog/" aria-current="page">ブログ</a><a href="{root}#about">プロフィール</a><a href="{root}#contact">連絡先</a></nav></div></header>
+<nav aria-label="メニュー"><a href="{root}#works">gallery</a><a href="{root}blog/" aria-current="page">ブログ</a><a href="{root}#about">プロフィール</a><a href="{root}#contact">コンタクト</a></nav></div></header>
 <main>{body}</main>
 <footer>© 2026 Natsuki Wakasare　掲載写真・文章の無断転載を禁じます</footer>
 </body></html>"""
