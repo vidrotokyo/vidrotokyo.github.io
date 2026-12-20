@@ -53,3 +53,11 @@ print(f'{len(order)} 枚の写真でサイトを作りました')
 
 import blog
 blog.build()
+
+# 検索エンジン向けのファイル（robots.txt と sitemap.xml）
+SITE = 'https://vidrotokyo.github.io/'
+urls = [SITE, SITE + 'blog/'] + [SITE + 'blog/' + d + '/' for d in sorted(os.listdir(os.path.join(OUT, 'blog'))) if os.path.isdir(os.path.join(OUT, 'blog', d))]
+open(os.path.join(OUT, 'sitemap.xml'), 'w', encoding='utf-8').write(
+    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /tools/\nSitemap: {SITE}sitemap.xml\n')
