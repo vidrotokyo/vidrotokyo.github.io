@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>写真を24.9MB以下にする</title>
+<title>web写真圧縮装置</title>
 <meta name="robots" content="noindex">
 <style>
 :root{color-scheme:dark;--bg:#131313;--ink:#ecebe7;--mute:#8d8c88;--line:#2b2b2a;--ok:#7fd49a;--warn:#f0b36a}
@@ -31,14 +31,14 @@ button{font:inherit;padding:8px 18px;border-radius:999px;border:1px solid var(--
 </head>
 <body>
 <main>
- <h1>写真を24.9MB以下にする</h1>
+ <h1>web写真圧縮装置</h1>
  <p>写真をここに入れると、GitHubに載せられる大きさに縮めます。まず画素数はそのままで、画質をほんの少しだけ調整し、それでも大きいときだけ縦横を少しずつ小さくします。処理はこのパソコンの中だけで行い、写真はどこにも送られません。</p>
  <input type="file" id="pick" accept="image/*" multiple>
  <div id="drop" tabindex="0" role="button"><b>ここに写真をドラッグ</b>またはクリックして選ぶ（何枚でも）</div>
  <label>上限 <input type="number" id="lim" value="24.9" step="0.1" min="1"> MB</label>
  <ul id="list"></ul>
  <button id="all" hidden>まとめて保存</button>
- <p style="margin-top:48px;font-size:14px">この道具をパソコンに保存しておくこともできます：<a href="https://vidrotokyo.github.io/tools/resize.html" download="写真を24.9MB以下にする.html" style="color:var(--ink)">HTMLファイルとしてダウンロード</a>（保存したファイルをダブルクリックすると、ネットにつながっていなくても使えます）</p>
+ <p style="margin-top:48px;font-size:14px">この道具をパソコンに保存しておくこともできます：<a href="https://vidrotokyo.github.io/tools/resize.html" download="web写真圧縮装置.html" style="color:var(--ink)">HTMLファイルとしてダウンロード</a>（保存したファイルをダブルクリックすると、ネットにつながっていなくても使えます）</p>
 </main>
 <script>
 {
