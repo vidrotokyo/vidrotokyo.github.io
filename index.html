@@ -67,6 +67,10 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .num{position:absolute;top:10px;left:10px;z-index:1;background:rgba(0,0,0,.7);color:#fff;font-size:13px;padding:2px 10px;border-radius:999px;display:none}
 .sorting .num{display:block}
 .mv{display:none;gap:8px;padding-top:8px}.sorting .mv{display:flex}.mv button{padding:0 14px;font-size:14px}
+.cats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 clamp(32px,4vw,56px)}
+.cats button{font-size:14px;min-height:40px;padding:0 16px;color:var(--mute)}
+.cats button:hover{color:var(--ink)}
+.cats button[aria-pressed=true]{color:var(--bg)}
 .sortbar{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 28px;padding:14px 18px;border:1px solid var(--line);font-size:14px;line-height:1.7}.sortbar.on{display:flex}
 
 .about{background:var(--wall)}
@@ -111,6 +115,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 <section class="band" id="works"><div class="in">
  <div class="tools"><h2>写真</h2><button id="sort" aria-pressed="false" hidden>並べ替え</button></div>
  <div class="sortbar" id="sortbar">写真をつかんで好きな場所へ動かしてください。スマホは「←」「→」で動かせます。決まったら「並び順をコピー」を押して、Claudeに貼り付けてください。<button id="copy">並び順をコピー</button><span id="copied" aria-live="polite"></span></div>
+ <div class="cats" id="cats" role="group" aria-label="写真の分類" hidden></div>
  <div class="grid" id="grid"></div>
 </div></section>
 
@@ -140,7 +145,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 <script>
 {
 // 写真の一覧は works.json から読み込む（photos フォルダから自動で作られる）
-let works=[];
+let works=[],all=[],cat='';
 const $=i=>document.getElementById(i);
 let sorting=false;const base=innerWidth<600?180:260;
 const img=(w,lazy)=>`<img src="${w.src}" alt="作品" width="${w.r[0]}" height="${w.r[1]}"${lazy?' loading="lazy"':''}>`;
@@ -157,6 +162,13 @@ function draw(){
   return `<figure data-i="${i}" style="--c:${st}/span ${sp};--r:${rw};--mt:${mt}px"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('');
 }
 
+function filter(c){
+ cat=c;works=c?all.filter(w=>w.c.includes(c)):all;
+ $('cats').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));
+ draw();
+}
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)filter(b.dataset.c)});
+
 let cur=0;
 function show(i){cur=(i+works.length)%works.length;$('lbPic').innerHTML=img(works[cur]);$('lbCap').textContent=`${cur+1} / ${works.length}`}
 $('prev').addEventListener('click',()=>show(cur-1));
@@ -170,7 +182,7 @@ function move(i,j){const [w]=works.splice(i,1);works.splice(j,0,w);draw()}
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.mv){const i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>=works.length)return;move(i,j);document.querySelector(`#grid [data-mv="${b.dataset.mv}"][data-i="${j}"]`)?.focus();return}
  if(sorting)return;show(+b.dataset.i);$('lb').showModal()});
-$('sort').addEventListener('click',()=>{sorting=!sorting;$('sort').setAttribute('aria-pressed',sorting);$('sort').textContent=sorting?'並べ替えを終える':'並べ替え';$('grid').classList.toggle('sorting',sorting);$('sortbar').classList.toggle('on',sorting)});
+$('sort').addEventListener('click',()=>{sorting=!sorting;if(sorting&&cat)filter('');$('cats').hidden=sorting||!$('cats').dataset.on;$('sort').setAttribute('aria-pressed',sorting);$('sort').textContent=sorting?'並べ替えを終える':'並べ替え';$('grid').classList.toggle('sorting',sorting);$('sortbar').classList.toggle('on',sorting)});
 let from=-1;const g=$('grid');
 g.addEventListener('pointerdown',e=>{if(!sorting||e.target.closest('.mv'))return;const f=e.target.closest('figure');if(!f)return;e.preventDefault();from=+f.dataset.i;g.setPointerCapture(e.pointerId);f.classList.add('drag')});
 g.addEventListener('pointermove',e=>{if(from<0)return;const f=document.elementFromPoint(e.clientX,e.clientY)?.closest('#grid figure');if(!f)return;const to=+f.dataset.i;if(to!==from){move(from,to);from=to;g.children[from].classList.add('drag')}});
@@ -182,7 +194,12 @@ const ed=()=>{$('sort').hidden=location.hash!=='#edit'};ed();addEventListener('h
 fetch('works.json').then(r=>r.json()).then(d=>{
  if(d.hero){const h=$('hero');h.src=d.hero.src;h.width=d.hero.w;h.height=d.hero.h;h.hidden=false}
  if(d.portrait){const p=$('portrait');p.src=d.portrait;p.hidden=false}
- works=d.works.map(w=>({t:w.t,src:w.src,r:[w.w,w.h]}));draw();
+ all=works=d.works.map(w=>({t:w.t,src:w.src,r:[w.w,w.h],c:w.c||[]}));
+ const cs=(d.cats||[]).filter(c=>all.some(w=>w.c.includes(c)));
+ if(cs.length){const esc=t=>t.replace(/[&<>"]/g,m=>'&#'+m.charCodeAt(0)+';');
+  $('cats').innerHTML=[['','すべて'],...cs.map(c=>[c,c])].map(([v,l])=>`<button type="button" data-c="${esc(v)}" aria-pressed="${v===''}">${esc(l)}</button>`).join('');
+  $('cats').dataset.on=1;$('cats').hidden=false}
+ draw();
 }).catch(()=>{$('grid').textContent='写真を読み込めませんでした。'});
 }
 </script>

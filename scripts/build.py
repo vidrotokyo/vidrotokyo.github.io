@@ -34,6 +34,24 @@ shutil.copy(os.path.join(ROOT, 'index.html'), OUT)
 shutil.copytree(os.path.join(ROOT, 'tools'), os.path.join(OUT, 'tools'))
 open(os.path.join(OUT, '.nojekyll'), 'w').close()
 
+# 分類は categories.txt（「## 分類名」の下にファイル名を並べる）
+cats, cat_of = [], {}
+p = os.path.join(ROOT, 'categories.txt')
+if os.path.exists(p):
+    now = None
+    for line in open(p, encoding='utf-8'):
+        line = line.strip()
+        if line.startswith('## '):
+            now = line[3:].strip()
+            if now and now not in cats:
+                cats.append(now)
+        elif line and not line.startswith('#') and now:
+            k = key(line) if line.lower().endswith(EXT) else line.lower()
+            if k in files and now not in cat_of.setdefault(k, []):
+                cat_of[k].append(now)
+            elif k not in files:
+                print(f'categories.txt: {line} という写真が見つかりません')
+
 hero, portrait = key(settings.get('hero', '')), key(settings.get('portrait', ''))
 def save(k):
     im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, files[k]))).convert('RGB')
@@ -46,7 +64,8 @@ sizes = {k: save(k) for k in files}
 data = {
     'hero': {'src': f'img/{hero}.jpg', 'w': sizes[hero][0], 'h': sizes[hero][1]} if hero in sizes else None,
     'portrait': f'img/{portrait}.jpg' if portrait in sizes else None,
-    'works': [{'t': k, 'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1]} for k in order],
+    'cats': cats,
+    'works': [{'t': k, 'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1], 'c': cat_of.get(k, [])} for k in order],
 }
 json.dump(data, open(os.path.join(OUT, 'works.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'{len(order)} 枚の写真でサイトを作りました')
