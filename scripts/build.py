@@ -27,6 +27,7 @@ order += sorted(k for k in files if k not in order)
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, 'img'))
 shutil.copy(os.path.join(ROOT, 'index.html'), OUT)
+shutil.copytree(os.path.join(ROOT, 'tools'), os.path.join(OUT, 'tools'))
 open(os.path.join(OUT, '.nojekyll'), 'w').close()
 
 hero, portrait = key(settings.get('hero', '')), key(settings.get('portrait', ''))

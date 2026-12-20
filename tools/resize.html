@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>写真を24.9MB以下にする</title>
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark;--bg:#131313;--ink:#ecebe7;--mute:#8d8c88;--line:#2b2b2a;--ok:#7fd49a;--warn:#f0b36a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Yu Gothic UI","Meiryo",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:48px 20px}
+h1{font-size:28px;font-weight:500;letter-spacing:.08em;margin:0 0 8px}
+p{color:var(--mute);margin:0 0 24px}
+#drop{border:1px dashed var(--mute);border-radius:8px;padding:56px 20px;text-align:center;cursor:pointer;transition:background .2s}
+#drop.on,#drop:hover{background:#1c1c1c}
+#drop b{display:block;font-size:20px;font-weight:500;margin-bottom:6px;color:var(--ink)}
+#pick{display:none}
+label{display:flex;align-items:center;gap:10px;margin:20px 0 0;color:var(--mute)}
+input[type=number]{width:6em;font:inherit;padding:6px 10px;background:#1c1c1c;color:var(--ink);border:1px solid var(--line);border-radius:6px}
+ul{list-style:none;padding:0;margin:32px 0 0}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:16px 0;border-bottom:1px solid var(--line)}
+li .n{font-weight:500;overflow-wrap:anywhere}
+li .s{color:var(--mute);font-size:14px;grid-column:1}
+li .a{grid-row:1/3;grid-column:2;align-self:center}
+a.dl{display:inline-block;padding:8px 18px;border:1px solid var(--ink);border-radius:999px;color:var(--ink);text-decoration:none}
+a.dl:hover{background:var(--ink);color:var(--bg)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+button{font:inherit;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+ <h1>写真を24.9MB以下にする</h1>
+ <p>写真をここに入れると、GitHubに載せられる大きさに縮めます。まず画素数はそのままで、画質をほんの少しだけ調整し、それでも大きいときだけ縦横を少しずつ小さくします。処理はこのパソコンの中だけで行い、写真はどこにも送られません。</p>
+ <input type="file" id="pick" accept="image/*" multiple>
+ <div id="drop" tabindex="0" role="button"><b>ここに写真をドラッグ</b>またはクリックして選ぶ（何枚でも）</div>
+ <label>上限 <input type="number" id="lim" value="24.9" step="0.1" min="1"> MB</label>
+ <ul id="list"></ul>
+ <button id="all" hidden>まとめて保存</button>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),MB=1e6;
+const fmt=b=>(b/MB).toFixed(1)+'MB';
+const enc=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
+const outs=[];
+
+async function shrink(file,limit,say){
+ if(file.size<=limit)return {blob:file,note:'そのままでOK（元の写真のまま）'};
+ let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=URL.createObjectURL(file)})}
+ let W=bmp.width,H=bmp.height,scale=1;
+ for(let round=0;round<12;round++){
+  const c=document.createElement('canvas');c.width=Math.round(W*scale);c.height=Math.round(H*scale);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  say(`調整中… ${c.width}×${c.height}`);
+  // 画質の高いほうから、上限に収まる一番高い画質を探す
+  let best=null,lo=0.85,hi=1.0;
+  const top=await enc(c,1.0);
+  if(top.size<=limit)best={blob:top,q:1};
+  else{
+   for(let k=0;k<7;k++){const q=(lo+hi)/2,b=await enc(c,q);if(b.size<=limit){best={blob:b,q};lo=q}else hi=q}
+   if(!best){const b=await enc(c,lo);if(b.size<=limit)best={blob:b,q:lo}}
+  }
+  if(best){bmp.close?.();return {blob:best.blob,note:`画質 ${Math.round(best.q*100)}%・${c.width}×${c.height}${scale<1?'（縦横 '+Math.round(scale*100)+'%）':'（画素数そのまま）'}`}}
+  scale*=0.92;
+ }
+ bmp.close?.();throw new Error('小さくできませんでした');
+}
+
+async function run(files){
+ const limit=Math.max(1,parseFloat($('lim').value)||24.9)*MB;
+ for(const f of files){
+  if(!f.type.startsWith('image/'))continue;
+  const li=document.createElement('li');
+  li.innerHTML='<span class="n"></span><span class="s"></span><span class="a"></span>';
+  li.querySelector('.n').textContent=f.name;
+  const s=li.querySelector('.s'),a=li.querySelector('.a');
+  s.textContent=`元の大きさ ${fmt(f.size)}　処理中…`;
+  $('list').prepend(li);
+  try{
+   const {blob,note}=await shrink(f,limit,t=>s.textContent=`元の大きさ ${fmt(f.size)}　${t}`);
+   const name=blob===f?f.name:f.name.replace(/\.[^.]+$/,'')+'.jpg';
+   const url=URL.createObjectURL(blob);
+   s.innerHTML='';const sp=document.createElement('span');sp.className='ok';sp.textContent=`${fmt(f.size)} → ${fmt(blob.size)}`;
+   s.append(sp,document.createTextNode('　'+note));
+   const d=document.createElement('a');d.className='dl';d.href=url;d.download=name;d.textContent='保存';a.append(d);
+   outs.push(d);$('all').hidden=false;
+  }catch(e){console.error(e);s.innerHTML='';const sp=document.createElement('span');sp.className='warn';sp.textContent='この写真は読み込めませんでした（形式を確認してください）';s.append(sp)}
+ }
+}
+const drop=$('drop');
+drop.addEventListener('click',()=>$('pick').click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('pick').click()}});
+$('pick').addEventListener('change',e=>{run([...e.target.files]);e.target.value=''});
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>run([...e.dataTransfer.files]));
+// 枠の外に落としても写真が別タブで開かないようにする
+['dragover','drop'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+$('all').addEventListener('click',async()=>{for(const d of outs){d.click();await new Promise(r=>setTimeout(r,400))}});
+}
+</script>
+</body>
+</html>
