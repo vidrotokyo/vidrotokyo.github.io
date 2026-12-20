@@ -114,7 +114,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 </section>
 
 <section class="band" id="works"><div class="in">
- <div class="tools"><h2>作品</h2><button id="sort" aria-pressed="false">並べ替え</button></div>
+ <div class="tools"><h2>作品</h2><button id="sort" aria-pressed="false" hidden>並べ替え</button></div>
  <div class="sortbar" id="sortbar">写真をつかんで好きな場所へ動かしてください。スマホは「←」「→」で動かせます。決まったら「並び順をコピー」を押して、Claudeに貼り付けてください。<button id="copy">並び順をコピー</button><span id="copied" aria-live="polite"></span></div>
  <div class="grid" id="grid"></div>
 </div></section>
@@ -173,6 +173,8 @@ g.addEventListener('pointermove',e=>{if(from<0)return;const f=document.elementFr
 const end=()=>{if(from<0)return;from=-1;g.querySelectorAll('.drag').forEach(f=>f.classList.remove('drag'))};
 g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
 $('copy').addEventListener('click',async()=>{const t='並び順：'+works.map(w=>w.t.toUpperCase()).join('、');try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch{$('copied').textContent=t}});
+// アドレスの最後に #edit を付けたときだけ並べ替えボタンを出す
+const ed=()=>{$('sort').hidden=location.hash!=='#edit'};ed();addEventListener('hashchange',ed);
 fetch('works.json').then(r=>r.json()).then(d=>{
  if(d.hero){const h=$('hero');h.src=d.hero.src;h.width=d.hero.w;h.height=d.hero.h;h.hidden=false}
  if(d.portrait){const p=$('portrait');p.src=d.portrait;p.hidden=false}
