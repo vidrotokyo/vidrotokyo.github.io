@@ -44,10 +44,10 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px)}
 .grid figure{flex:none!important}
 @media(min-width:700px){
- .grid{gap:clamp(48px,7vw,120px)}
- .grid .frame{aspect-ratio:auto!important;height:min(calc(100vh - 120px),900px);position:relative;background:none}
- .grid .frame img{position:absolute;inset:0;object-fit:contain}
+ .grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:clamp(32px,5vw,80px) 4%}
+ .grid figure{width:var(--w);margin-top:var(--mt);margin-left:var(--ml)}
 }
+
 .grid figure{margin:0;position:relative}
 .grid figure>button{all:unset;display:block;cursor:zoom-in;width:100%}
 .grid figure>button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
@@ -139,7 +139,10 @@ const $=i=>document.getElementById(i);
 let sorting=false;const base=innerWidth<600?180:260;
 const img=(w,lazy)=>`<img src="${w.src}" alt="作品" width="${w.r[0]}" height="${w.r[1]}"${lazy?' loading="lazy"':''}>`;
 function draw(){
- $('grid').innerHTML=works.map((w,i)=>{const a=w.r[0]/w.r[1];return `<figure data-i="${i}" style="flex:${a} 1 ${Math.round(a*base)}px"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('');
+ $('grid').innerHTML=works.map((w,i)=>{const a=w.r[0]/w.r[1],L=a>=1,q=n=>((Math.sin((i+1)*n)*43758.5453)%1+1)%1;
+  // PCでの大きさと位置。番号ごとに決まった「ばらつき」を付ける
+  const wd=L?50+q(12.9)*18:30+q(12.9)*10,mt=Math.round(q(78.2)*160),ml=(q(39.4)*6).toFixed(1);
+  return `<figure data-i="${i}" style="--w:${wd.toFixed(1)}%;--mt:${mt}px;--ml:${ml}%"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('');
 }
 
 let cur=0;
