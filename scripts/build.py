@@ -70,10 +70,20 @@ def save(k):
     return im.size
 
 sizes = {k: save(k) for k in files}
+
+# プロフィール写真は profile フォルダの写真を優先（一覧には載せない）
+portrait_src = None
+pdir = os.path.join(ROOT, 'profile')
+pf = sorted(f for f in os.listdir(pdir) if f.lower().endswith(EXT)) if os.path.isdir(pdir) else []
+if pf:
+    im = ImageOps.exif_transpose(Image.open(os.path.join(pdir, pf[0]))).convert('RGB')
+    im.thumbnail((1200, 1200), Image.LANCZOS)
+    im.save(os.path.join(OUT, 'img', 'profile.jpg'), 'JPEG', quality=86, optimize=True, progressive=True)
+    portrait_src = 'img/profile.jpg'
 data = {
     'hero': {'src': f'img/{hero}.jpg', 'w': sizes[hero][0], 'h': sizes[hero][1]} if hero in sizes else None,
     'heroes': [{'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1]} for k in heroes if k in sizes],
-    'portrait': f'img/{portrait}.jpg' if portrait in sizes else None,
+    'portrait': portrait_src or (f'img/{portrait}.jpg' if portrait in sizes else None),
     'cats': cats,
     'works': [{'t': k, 'src': f'img/{k}.jpg', 'th': f'img/th/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1], 'c': cat_of.get(k, [])} for k in order],
 }
