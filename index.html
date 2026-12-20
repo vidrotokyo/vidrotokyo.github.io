@@ -188,7 +188,7 @@ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
 $('copy').addEventListener('click',async()=>{const t='並び順：'+works.map(w=>w.t.toUpperCase()).join('、');try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch{$('copied').textContent=t}});
 // アドレスの最後に #edit を付けたときだけ並べ替えボタンを出す
 const ed=()=>{$('sort').hidden=location.hash!=='#edit'};ed();addEventListener('hashchange',ed);
-fetch('works.json').then(r=>r.json()).then(d=>{
+fetch('works.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
  // トップ写真：複数あれば6秒ごとにふわっと切り替える（動きを減らす設定の人には1枚目だけ）
  const hs=d.heroes&&d.heroes.length?d.heroes:(d.hero?[d.hero]:[]);
  if(hs.length){const box=$('top');box.innerHTML='';
