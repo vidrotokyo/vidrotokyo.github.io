@@ -44,8 +44,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px)}
 .grid figure{flex:none!important}
 @media(min-width:700px){
- .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- .grid .frame{aspect-ratio:1/1!important;position:relative;background:none}
+ .grid{gap:clamp(48px,7vw,120px)}
+ .grid .frame{aspect-ratio:auto!important;height:min(calc(100vh - 120px),900px);position:relative;background:none}
  .grid .frame img{position:absolute;inset:0;object-fit:contain}
 }
 .grid figure{margin:0;position:relative}
