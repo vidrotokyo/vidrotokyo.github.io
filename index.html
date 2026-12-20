@@ -44,8 +44,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,64px)}
 .grid figure{flex:none!important}
 @media(min-width:700px){
- .grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:clamp(32px,5vw,80px) 4%}
- #grid figure{width:var(--w);margin-top:var(--mt);margin-left:var(--ml)}
+ .grid{grid-template-columns:repeat(12,minmax(0,1fr));align-items:start;gap:clamp(40px,6vw,96px) clamp(16px,2vw,32px)}
+ #grid figure{grid-column:var(--c);grid-row:var(--r);margin-top:var(--mt)}
 }
 
 .grid figure{margin:0;position:relative}
@@ -139,10 +139,16 @@ const $=i=>document.getElementById(i);
 let sorting=false;const base=innerWidth<600?180:260;
 const img=(w,lazy)=>`<img src="${w.src}" alt="作品" width="${w.r[0]}" height="${w.r[1]}"${lazy?' loading="lazy"':''}>`;
 function draw(){
- $('grid').innerHTML=works.map((w,i)=>{const a=w.r[0]/w.r[1],L=a>=1,q=n=>((Math.sin((i+1)*n)*43758.5453)%1+1)%1;
-  // PCでの大きさと位置。番号ごとに決まった「ばらつき」を付ける
-  const wd=L?50+q(12.9)*18:30+q(12.9)*10,mt=Math.round(q(78.2)*160),ml=(q(39.4)*6).toFixed(1);
-  return `<figure data-i="${i}" style="--w:${wd.toFixed(1)}%;--mt:${mt}px;--ml:${ml}%"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('');
+ // PCでの配置：横写真は広め、縦写真は狭めの幅にして、2枚並べたり1枚だけずらして置いたりする
+ const q=(i,n)=>((Math.sin((i+1)*n)*43758.5453)%1+1)%1,pos=[];
+ const span=i=>works[i].r[0]>=works[i].r[1]?7+Math.round(q(i,12.9)):4+Math.round(q(i,12.9));
+ for(let i=0,row=0;i<works.length;row++){
+  const s1=span(i),s2=i+1<works.length?span(i+1):99;
+  if(s1+s2<=12&&q(row,7.7)>.25){const f=row%2?13-s1:1;pos[i]=[f,s1,0,row+1];pos[i+1]=[row%2?1:13-s2,s2,Math.round(60+q(i,78.2)*140),row+1];i+=2}
+  else{const st=1+Math.round(q(i,39.4)*(12-s1));pos[i]=[st,s1,0,row+1];i++}
+ }
+ $('grid').innerHTML=works.map((w,i)=>{const [st,sp,mt,rw]=pos[i];
+  return `<figure data-i="${i}" style="--c:${st}/span ${sp};--r:${rw};--mt:${mt}px"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('');
 }
 
 let cur=0;
