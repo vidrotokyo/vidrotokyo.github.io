@@ -32,21 +32,8 @@ nav{display:flex;gap:4px}
 nav a{text-decoration:none;padding:10px 12px;font-size:14px;white-space:nowrap;color:var(--mute)}
 nav a:hover,nav a:focus-visible{color:var(--ink)}
 
-.hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);height:min(88vh,860px);min-height:480px}
-.hero .txt{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,5vw,72px) max(5vw,16px)}
-.hero h1{font-size:clamp(40px,5.6vw,68px)}
-.hero .en{color:var(--mute);letter-spacing:.4em;font-size:14px;margin:18px 0 0}
-.hero .catch{font-family:"Shippori Mincho",serif;font-size:clamp(17px,1.6vw,20px);margin:40px 0 0;letter-spacing:.16em}
-.hero .pic{overflow:hidden;background:#000}
-.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-@media(max-width:760px){
- .hero{display:block;position:relative;height:88vh;min-height:520px}
- .hero .pic{position:absolute;inset:0}
- .hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.7))}
- .hero .txt{position:absolute;inset:auto 0 0;z-index:1;color:#fff}
- .hero .en{color:rgba(255,255,255,.75)}
- .hero .catch{margin-top:24px}
-}
+.hero{height:calc(100vh - 66px);min-height:420px;background:#000;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:28px}
 .tools h2{margin:0}
@@ -76,7 +63,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .portrait img{width:100%;height:100%;object-fit:cover}
 .about p{max-width:34em;margin:0 0 1em}
 
-.contact .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+.contact{padding-block:clamp(36px,5vw,64px)}
+.contact .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 32px;align-items:center}
 .contact a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;border-block:1px solid var(--line);text-decoration:none;font-size:18px}
 .contact a span{color:var(--mute)}.contact a:hover span{color:var(--ink)}
 .contact p{margin:0}
@@ -105,12 +93,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 </div></header>
 
 <section class="hero" id="top">
- <div class="txt">
-  <h1>びいどろ</h1>
-  <p class="en">VIDRO</p>
-  <p class="catch">知らない世界へ<br>カメラを持って</p>
- </div>
- <div class="pic"><img id="hero" alt="トップ写真" fetchpriority="high" hidden></div>
+ <img id="hero" alt="トップ写真" fetchpriority="high" hidden>
 </section>
 
 <section class="band" id="works"><div class="in">
@@ -122,14 +105,14 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 <section class="band about" id="about"><div class="in">
  <div class="portrait"><img id="portrait" alt="プロフィール写真" hidden></div>
  <div>
-  <h2>プロフィール</h2>
-  <p>東京の写真好きです。</p>
-  <p>風景、花、動物、山や海辺の景色まで、ジャンルを決めずにいろいろな写真を撮っています。どんな被写体でも、素直にきれいに伝わる一枚を撮れるよう、日々カメラを持って歩いています。</p>
+  <h2>びいどろ</h2>
+  <p>写真が趣味です。</p>
+  <p>風景を中心に、ジャンルを決めずにいろいろな写真を撮っています。おしゃれで凝っている写真は無理ですが、きれいには撮れます。</p>
  </div>
 </div></section>
 
 <section class="band contact" id="contact"><div class="in">
- <div><h2>連絡先</h2><p>撮影のご依頼やお問い合わせは、InstagramのDMまでお気軽にどうぞ。</p></div>
+ <div><p>撮影依頼など、何かあればご連絡ください。</p></div>
  <div><a href="https://www.instagram.com/stick_vidro/" rel="noopener">Instagram<span>@stick_vidro</span></a></div>
 </div></section>
 <footer>© 2026 びいどろ（vidro）　掲載写真の無断転載を禁じます</footer>
