@@ -29,7 +29,7 @@ if os.path.exists(p):
 order += sorted(k for k in files if k not in order)
 
 shutil.rmtree(OUT, ignore_errors=True)
-os.makedirs(os.path.join(OUT, 'img'))
+os.makedirs(os.path.join(OUT, 'img', 'th'))
 shutil.copy(os.path.join(ROOT, 'index.html'), OUT)
 shutil.copytree(os.path.join(ROOT, 'tools'), os.path.join(OUT, 'tools'))
 open(os.path.join(OUT, '.nojekyll'), 'w').close()
@@ -62,6 +62,10 @@ def save(k):
     size = 2560 if k in heroes else 2000
     im.thumbnail((size, size), Image.LANCZOS)
     im.save(os.path.join(OUT, 'img', k + '.jpg'), 'JPEG', quality=84, optimize=True, progressive=True)
+    # 一覧用の小さい版（幅1000pxまで）。拡大表示のときだけ大きい版を読む
+    th = im.copy()
+    th.thumbnail((1000, 1600), Image.LANCZOS)
+    th.save(os.path.join(OUT, 'img', 'th', k + '.jpg'), 'JPEG', quality=80, optimize=True, progressive=True)
     return im.size
 
 sizes = {k: save(k) for k in files}
@@ -70,7 +74,7 @@ data = {
     'heroes': [{'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1]} for k in heroes if k in sizes],
     'portrait': f'img/{portrait}.jpg' if portrait in sizes else None,
     'cats': cats,
-    'works': [{'t': k, 'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1], 'c': cat_of.get(k, [])} for k in order],
+    'works': [{'t': k, 'src': f'img/{k}.jpg', 'th': f'img/th/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1], 'c': cat_of.get(k, [])} for k in order],
 }
 json.dump(data, open(os.path.join(OUT, 'works.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'{len(order)} 枚の写真でサイトを作りました')
