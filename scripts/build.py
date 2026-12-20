@@ -1,0 +1,47 @@
+"""photos/ フォルダの写真から公開用のサイト(_site/)を作る。
+- 写真は長辺2000px(トップ写真は2560px)に縮小し、位置情報などのカメラ情報を消す
+- 並び順は order.txt の順。書かれていない写真は後ろにファイル名順で並ぶ
+- トップ写真・プロフィール写真は settings.json で指定
+"""
+import json, os, shutil
+from PIL import Image, ImageOps
+
+Image.MAX_IMAGE_PIXELS = None
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC, OUT = os.path.join(ROOT, 'photos'), os.path.join(ROOT, '_site')
+EXT = ('.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff')
+
+settings = json.load(open(os.path.join(ROOT, 'settings.json'), encoding='utf-8'))
+key = lambda n: os.path.splitext(n)[0].lower()
+files = {key(f): f for f in os.listdir(SRC) if f.lower().endswith(EXT)}
+
+order = []
+p = os.path.join(ROOT, 'order.txt')
+if os.path.exists(p):
+    for line in open(p, encoding='utf-8'):
+        k = key(line.strip())
+        if k in files and k not in order:
+            order.append(k)
+order += sorted(k for k in files if k not in order)
+
+shutil.rmtree(OUT, ignore_errors=True)
+os.makedirs(os.path.join(OUT, 'img'))
+shutil.copy(os.path.join(ROOT, 'index.html'), OUT)
+open(os.path.join(OUT, '.nojekyll'), 'w').close()
+
+hero, portrait = key(settings.get('hero', '')), key(settings.get('portrait', ''))
+def save(k):
+    im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, files[k]))).convert('RGB')
+    size = 2560 if k == hero else 2000
+    im.thumbnail((size, size), Image.LANCZOS)
+    im.save(os.path.join(OUT, 'img', k + '.jpg'), 'JPEG', quality=84, optimize=True, progressive=True)
+    return im.size
+
+sizes = {k: save(k) for k in files}
+data = {
+    'hero': {'src': f'img/{hero}.jpg', 'w': sizes[hero][0], 'h': sizes[hero][1]} if hero in sizes else None,
+    'portrait': f'img/{portrait}.jpg' if portrait in sizes else None,
+    'works': [{'t': k, 'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1]} for k in order],
+}
+json.dump(data, open(os.path.join(OUT, 'works.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+print(f'{len(order)} 枚の写真でサイトを作りました')

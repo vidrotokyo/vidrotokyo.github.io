@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>びいどろ vidro</title>
+<meta name="claude:search" content="写真作品を展示する個人のポートフォリオサイト。大きなトップ写真、元の縦横比のまま並ぶ作品一覧（クリックで拡大）、プロフィール、Instagramへの連絡先がある。落ち着いた黒を基調にした高級感のある見た目で、作品の並び順をドラッグで入れ替えて試せる。写真ギャラリー。">
+<meta name="description" content="びいどろ（vidro）の写真作品サイト。知らない世界へカメラを持って。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Zen+Kaku+Gothic+New:wght@300;400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#131313;--ink:#ecebe7;--mute:#8d8c88;--line:#2b2b2a;--acc:#ffffff;--wall:#191919}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:300 16px/2 "Zen Kaku Gothic New",system-ui,sans-serif;letter-spacing:.04em;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+a{color:inherit}
+img{max-width:100%;display:block}
+.band{padding-block:clamp(64px,9vw,140px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Shippori Mincho",serif;font-weight:500;line-height:1.1;margin:0;letter-spacing:.12em}
+h2{font-size:clamp(26px,3.4vw,38px);margin-bottom:40px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px)}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px);max-width:none}
+.logo{font-family:"Shippori Mincho",serif;font-size:18px;font-weight:500;letter-spacing:.2em;text-decoration:none;white-space:nowrap}
+.logo small{font-family:"Zen Kaku Gothic New",sans-serif;font-size:12px;color:var(--mute);margin-left:10px;letter-spacing:.2em}
+nav{display:flex;gap:4px}
+nav a{text-decoration:none;padding:10px 12px;font-size:14px;white-space:nowrap;color:var(--mute)}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+
+.hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);height:min(88vh,860px);min-height:480px}
+.hero .txt{display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(24px,5vw,72px) max(5vw,16px)}
+.hero h1{font-size:clamp(40px,5.6vw,68px)}
+.hero .en{color:var(--mute);letter-spacing:.4em;font-size:14px;margin:18px 0 0}
+.hero .catch{font-family:"Shippori Mincho",serif;font-size:clamp(17px,1.6vw,20px);margin:40px 0 0;letter-spacing:.16em}
+.hero .pic{overflow:hidden;background:#000}
+.hero .pic img{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+@media(max-width:760px){
+ .hero{display:block;position:relative;height:88vh;min-height:520px}
+ .hero .pic{position:absolute;inset:0}
+ .hero .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.7))}
+ .hero .txt{position:absolute;inset:auto 0 0;z-index:1;color:#fff}
+ .hero .en{color:rgba(255,255,255,.75)}
+ .hero .catch{margin-top:24px}
+}
+
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:28px}
+.tools h2{margin:0}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mute)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.grid{display:flex;flex-wrap:wrap;gap:clamp(16px,2.4vw,32px)}
+.grid::after{content:"";flex-grow:999}
+.grid figure{margin:0;position:relative}
+.grid figure>button{all:unset;display:block;cursor:zoom-in;width:100%}
+.grid figure>button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.frame{overflow:hidden;background:#0b0b0b}
+.frame img{width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+.grid figure:hover img{opacity:.85}
+.sorting figure{cursor:grab;touch-action:none}.sorting figure>button{cursor:grab}
+.sorting .frame{outline:1px dashed var(--mute);outline-offset:4px}
+.grid figure.drag{opacity:.35}
+.num{position:absolute;top:10px;left:10px;z-index:1;background:rgba(0,0,0,.7);color:#fff;font-size:13px;padding:2px 10px;border-radius:999px;display:none}
+.sorting .num{display:block}
+.mv{display:none;gap:8px;padding-top:8px}.sorting .mv{display:flex}.mv button{padding:0 14px;font-size:14px}
+.sortbar{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 28px;padding:14px 18px;border:1px solid var(--line);font-size:14px;line-height:1.7}.sortbar.on{display:flex}
+
+.about{background:var(--wall)}
+.about .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(32px,6vw,96px);align-items:center}
+.portrait{aspect-ratio:4/5;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.about p{max-width:34em;margin:0 0 1em}
+
+.contact .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end}
+.contact a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;border-block:1px solid var(--line);text-decoration:none;font-size:18px}
+.contact a span{color:var(--mute)}.contact a:hover span{color:var(--ink)}
+.contact p{margin:0}
+footer{padding:32px max(5vw,16px);font-size:13px;color:var(--mute);text-align:center;border-top:1px solid var(--line)}
+
+dialog{border:0;padding:0;background:rgba(5,5,5,.97);color:#eee;width:100vw;height:100vh;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(0,0,0,.9)}
+.lb{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:16px}
+.lb .pic{display:grid;place-items:center;min-height:0}
+.lb .pic img{max-height:calc(100vh - 110px);width:auto;max-width:100%;height:auto;object-fit:contain}
+.lb .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
+.lb button{background:transparent;color:#eee;border-color:#555}
+
+@media(max-width:700px){
+ .about .in,.contact .in{grid-template-columns:minmax(0,1fr)}
+ .portrait{max-width:300px}
+ nav a{padding:10px 8px}
+ .logo small{display:none}
+}
+</style>
+</head>
+<body>
+<header><div class="in">
+ <a class="logo" href="#top">びいどろ<small>vidro</small></a>
+ <nav aria-label="メニュー"><a href="#works">作品</a><a href="#about">プロフィール</a><a href="#contact">連絡先</a></nav>
+</div></header>
+
+<section class="hero" id="top">
+ <div class="txt">
+  <h1>びいどろ</h1>
+  <p class="en">VIDRO</p>
+  <p class="catch">知らない世界へ<br>カメラを持って</p>
+ </div>
+ <div class="pic"><img id="hero" alt="トップ写真" fetchpriority="high" hidden></div>
+</section>
+
+<section class="band" id="works"><div class="in">
+ <div class="tools"><h2>作品</h2><button id="sort" aria-pressed="false">並べ替え</button></div>
+ <div class="sortbar" id="sortbar">写真をつかんで好きな場所へ動かしてください。スマホは「←」「→」で動かせます。決まったら「並び順をコピー」を押して、Claudeに貼り付けてください。<button id="copy">並び順をコピー</button><span id="copied" aria-live="polite"></span></div>
+ <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band about" id="about"><div class="in">
+ <div class="portrait"><img id="portrait" alt="プロフィール写真" hidden></div>
+ <div>
+  <h2>プロフィール</h2>
+  <p>東京の写真好きです。</p>
+  <p>風景、花、動物、山や海辺の景色まで、ジャンルを決めずにいろいろな写真を撮っています。どんな被写体でも、素直にきれいに伝わる一枚を撮れるよう、日々カメラを持って歩いています。</p>
+ </div>
+</div></section>
+
+<section class="band contact" id="contact"><div class="in">
+ <div><h2>連絡先</h2><p>撮影のご依頼やお問い合わせは、InstagramのDMまでお気軽にどうぞ。</p></div>
+ <div><a href="https://www.instagram.com/stick_vidro/" rel="noopener">Instagram<span>@stick_vidro</span></a></div>
+</div></section>
+<footer>© 2026 びいどろ（vidro）　掲載写真の無断転載を禁じます</footer>
+
+<dialog id="lb" aria-label="作品の拡大表示"><div class="lb">
+ <div class="pic" id="lbPic"></div>
+ <div class="bar">
+  <button id="prev" aria-label="前の作品">← 前へ</button>
+  <span id="lbCap"></span>
+  <span><button id="next" aria-label="次の作品">次へ →</button> <button id="close">閉じる</button></span>
+ </div>
+</div></dialog>
+
+<script>
+{
+// 写真の一覧は works.json から読み込む（photos フォルダから自動で作られる）
+let works=[];
+const $=i=>document.getElementById(i);
+let sorting=false;const base=innerWidth<600?180:260;
+const img=(w,lazy)=>`<img src="${w.src}" alt="作品" width="${w.r[0]}" height="${w.r[1]}"${lazy?' loading="lazy"':''}>`;
+function draw(){
+ $('grid').innerHTML=works.map((w,i)=>{const a=w.r[0]/w.r[1];return `<figure data-i="${i}" style="flex:${a} 1 ${Math.round(a*base)}px"><span class="num">${i+1}</span><button data-i="${i}" aria-label="${i+1}枚目の作品を拡大"><div class="frame" style="aspect-ratio:${w.r[0]}/${w.r[1]}">${img(w,true)}</div></button><div class="mv"><button data-mv="-1" data-i="${i}" aria-label="${i+1}枚目を前へ">←</button><button data-mv="1" data-i="${i}" aria-label="${i+1}枚目を後ろへ">→</button></div></figure>`}).join('');
+}
+
+let cur=0;
+function show(i){cur=(i+works.length)%works.length;$('lbPic').innerHTML=img(works[cur]);$('lbCap').textContent=`${cur+1} / ${works.length}`}
+$('prev').addEventListener('click',()=>show(cur-1));
+$('next').addEventListener('click',()=>show(cur+1));
+$('close').addEventListener('click',()=>$('lb').close());
+$('lb').addEventListener('keydown',e=>{if(e.key==='ArrowLeft')show(cur-1);if(e.key==='ArrowRight')show(cur+1)});
+$('lbPic').addEventListener('click',()=>show(cur+1));
+
+function move(i,j){const [w]=works.splice(i,1);works.splice(j,0,w);draw()}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.mv){const i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>=works.length)return;move(i,j);document.querySelector(`#grid [data-mv="${b.dataset.mv}"][data-i="${j}"]`)?.focus();return}
+ if(sorting)return;show(+b.dataset.i);$('lb').showModal()});
+$('sort').addEventListener('click',()=>{sorting=!sorting;$('sort').setAttribute('aria-pressed',sorting);$('sort').textContent=sorting?'並べ替えを終える':'並べ替え';$('grid').classList.toggle('sorting',sorting);$('sortbar').classList.toggle('on',sorting)});
+let from=-1;const g=$('grid');
+g.addEventListener('pointerdown',e=>{if(!sorting||e.target.closest('.mv'))return;const f=e.target.closest('figure');if(!f)return;e.preventDefault();from=+f.dataset.i;g.setPointerCapture(e.pointerId);f.classList.add('drag')});
+g.addEventListener('pointermove',e=>{if(from<0)return;const f=document.elementFromPoint(e.clientX,e.clientY)?.closest('#grid figure');if(!f)return;const to=+f.dataset.i;if(to!==from){move(from,to);from=to;g.children[from].classList.add('drag')}});
+const end=()=>{if(from<0)return;from=-1;g.querySelectorAll('.drag').forEach(f=>f.classList.remove('drag'))};
+g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+$('copy').addEventListener('click',async()=>{const t='並び順：'+works.map(w=>w.t.toUpperCase()).join('、');try{await navigator.clipboard.writeText(t);$('copied').textContent='コピーしました'}catch{$('copied').textContent=t}});
+fetch('works.json').then(r=>r.json()).then(d=>{
+ if(d.hero){const h=$('hero');h.src=d.hero.src;h.width=d.hero.w;h.height=d.hero.h;h.hidden=false}
+ if(d.portrait){const p=$('portrait');p.src=d.portrait;p.hidden=false}
+ works=d.works.map(w=>({t:w.t,src:w.src,r:[w.w,w.h]}));draw();
+}).catch(()=>{$('grid').textContent='写真を読み込めませんでした。'});
+}
+</script>
+</body>
+</html>
