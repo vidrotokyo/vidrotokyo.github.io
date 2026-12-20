@@ -14,6 +14,10 @@ EXT = ('.jpg', '.jpeg', '.png', '.webp', '.tif', '.tiff')
 settings = json.load(open(os.path.join(ROOT, 'settings.json'), encoding='utf-8'))
 key = lambda n: os.path.splitext(n)[0].lower()
 files = {key(f): f for f in os.listdir(SRC) if f.lower().endswith(EXT)}
+# photos フォルダの外（いちばん上）に入れてしまった写真も作品として扱う
+for f in os.listdir(ROOT):
+    if f.lower().endswith(EXT) and key(f) not in files:
+        files[key(f)] = os.path.join('..', f)
 
 order = []
 p = os.path.join(ROOT, 'order.txt')
