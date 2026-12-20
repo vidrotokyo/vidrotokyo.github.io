@@ -39,8 +39,9 @@ nav{display:flex;gap:4px}
 nav a{text-decoration:none;padding:10px 12px;font-size:14px;white-space:nowrap;color:var(--mute)}
 nav a:hover,nav a:focus-visible{color:var(--ink)}
 
-.hero{height:calc(100vh - 66px);min-height:420px;background:#000;overflow:hidden}
-.hero img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.hero{position:relative;height:calc(100vh - 66px);min-height:420px;background:#000;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;opacity:0;transition:opacity 1.6s ease}
+.hero img.on{opacity:1}
 
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .tools h2{margin:0}
@@ -105,7 +106,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 <body>
 <header><div class="in">
  <a class="logo" href="#top">びいどろ<small>vidro</small></a>
- <nav aria-label="メニュー"><a href="#works">写真</a><a href="blog/">ブログ</a><a href="#about">プロフィール</a><a href="#contact">連絡先</a></nav>
+ <nav aria-label="メニュー"><a href="#works">gallery</a><a href="blog/">ブログ</a><a href="#about">プロフィール</a><a href="#contact">連絡先</a></nav>
 </div></header>
 
 <section class="hero" id="top">
@@ -113,7 +114,7 @@ dialog::backdrop{background:rgba(0,0,0,.9)}
 </section>
 
 <section class="band" id="works"><div class="in">
- <div class="tools"><h2>写真</h2><button id="sort" aria-pressed="false" hidden>並べ替え</button></div>
+ <div class="tools"><h2>gallery</h2><button id="sort" aria-pressed="false" hidden>並べ替え</button></div>
  <div class="sortbar" id="sortbar">写真をつかんで好きな場所へ動かしてください。スマホは「←」「→」で動かせます。決まったら「並び順をコピー」を押して、Claudeに貼り付けてください。<button id="copy">並び順をコピー</button><span id="copied" aria-live="polite"></span></div>
  <div class="cats" id="cats" role="group" aria-label="写真の分類" hidden></div>
  <div class="grid" id="grid"></div>
@@ -188,7 +189,11 @@ $('copy').addEventListener('click',async()=>{const t='並び順：'+works.map(w=
 // アドレスの最後に #edit を付けたときだけ並べ替えボタンを出す
 const ed=()=>{$('sort').hidden=location.hash!=='#edit'};ed();addEventListener('hashchange',ed);
 fetch('works.json').then(r=>r.json()).then(d=>{
- if(d.hero){const h=$('hero');h.src=d.hero.src;h.width=d.hero.w;h.height=d.hero.h;h.hidden=false}
+ // トップ写真：複数あれば6秒ごとにふわっと切り替える（動きを減らす設定の人には1枚目だけ）
+ const hs=d.heroes&&d.heroes.length?d.heroes:(d.hero?[d.hero]:[]);
+ if(hs.length){const box=$('top');box.innerHTML='';
+  const els=hs.map((x,i)=>{const im=new Image();im.src=x.src;im.width=x.w;im.height=x.h;im.alt='トップ写真';if(i===0){im.className='on';im.fetchPriority='high'}else im.loading='lazy';box.append(im);return im});
+  if(els.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let k=0;setInterval(()=>{els[k].classList.remove('on');k=(k+1)%els.length;els[k].loading='eager';els[k].classList.add('on')},6000)}}
  if(d.portrait){const p=$('portrait');p.src=d.portrait;p.hidden=false}
  all=works=d.works.map(w=>({t:w.t,src:w.src,r:[w.w,w.h],c:w.c||[]}));
  const cs=(d.cats||[]).filter(c=>all.some(w=>w.c.includes(c)));

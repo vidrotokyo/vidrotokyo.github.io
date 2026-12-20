@@ -52,10 +52,14 @@ if os.path.exists(p):
             elif k not in files:
                 print(f'categories.txt: {line} という写真が見つかりません')
 
-hero, portrait = key(settings.get('hero', '')), key(settings.get('portrait', ''))
+# トップ写真は1枚でも、リストで複数（順番に切り替わる）でもよい
+h = settings.get('hero', [])
+heroes = [key(x) for x in ([h] if isinstance(h, str) else h)]
+hero = heroes[0] if heroes else ''
+portrait = key(settings.get('portrait', ''))
 def save(k):
     im = ImageOps.exif_transpose(Image.open(os.path.join(SRC, files[k]))).convert('RGB')
-    size = 2560 if k == hero else 2000
+    size = 2560 if k in heroes else 2000
     im.thumbnail((size, size), Image.LANCZOS)
     im.save(os.path.join(OUT, 'img', k + '.jpg'), 'JPEG', quality=84, optimize=True, progressive=True)
     return im.size
@@ -63,6 +67,7 @@ def save(k):
 sizes = {k: save(k) for k in files}
 data = {
     'hero': {'src': f'img/{hero}.jpg', 'w': sizes[hero][0], 'h': sizes[hero][1]} if hero in sizes else None,
+    'heroes': [{'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1]} for k in heroes if k in sizes],
     'portrait': f'img/{portrait}.jpg' if portrait in sizes else None,
     'cats': cats,
     'works': [{'t': k, 'src': f'img/{k}.jpg', 'w': sizes[k][0], 'h': sizes[k][1], 'c': cat_of.get(k, [])} for k in order],
