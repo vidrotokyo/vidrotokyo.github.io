@@ -45,3 +45,6 @@ data = {
 }
 json.dump(data, open(os.path.join(OUT, 'works.json'), 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'{len(order)} 枚の写真でサイトを作りました')
+
+import blog
+blog.build()
